@@ -134,7 +134,65 @@ const check = (name, cond, extra='') => (cond ? ok : bad).push(name + (extra ? '
   await p.waitForTimeout(400);
   await p.locator('.tab[data-go="home"]').click();
 
-  // 12. Мобильный размер
+  // 12. Идеи и Obsidian
+  await p.evaluate(() => { window.__obsidianSpy = []; });
+  await p.locator('.tab[data-go="ideas"]').click();
+  await p.waitForTimeout(500);
+  check('экран идей открылся', await p.locator('#s-ideas.active').count() === 1);
+  check('пустой список идей с подсказкой', await p.locator('#ideaList .empty').count() === 1);
+  await p.fill('#ideaText', 'Акция: скидка 10% на фильтры\nсделать пост в Telegram');
+  await p.locator('#ideaTags .tagb', { hasText: 'Маркетинг' }).click();
+  await p.locator('#ideaSave').click();
+  await p.fill('#ideaText', 'Купить стеллаж для склада');
+  await p.press('#ideaText', 'Control+Enter');
+  await p.waitForTimeout(300);
+  check('идеи сохраняются (кнопкой и Ctrl+Enter)', await p.locator('#ideaList .idea').count() === 2);
+  check('счётчик идей', (await p.locator('#ideaCnt').innerText()) === '2');
+  check('тема у идеи подписана', (await p.locator('#ideaList .idea').nth(1).locator('.itag').innerText()) === 'Маркетинг');
+  await p.screenshot({ path: SP + '/10-ideas.png' });
+
+  await p.locator('#ideaList .idea').nth(1).locator('.ia.obs').click();
+  let spy = await p.evaluate(() => window.__obsidianSpy);
+  const u1 = new URL(spy[0]);
+  const file1 = decodeURIComponent(spy[0].match(/file=([^&]+)/)[1]);
+  const cont1 = decodeURIComponent(spy[0].match(/content=([^&]+)/)[1]);
+  check('идея → obsidian://new', u1.protocol === 'obsidian:' && spy[0].startsWith('obsidian://new?'), spy[0].slice(0, 60));
+  check('файл идеи в папке «Идеи» с датой', /^Идеи\/\d{4}-\d\d-\d\d Акция скидка 10% на фильтры$/.test(file1), file1);
+  check('заметка идеи: свойства и тег', cont1.includes('тип: идея') && cont1.includes('идея/маркетинг') && cont1.includes('# Акция: скидка 10% на фильтры'));
+  check('статус «в Obsidian»', (await p.locator('#ideaList .idea').nth(1).locator('.ist').innerText()) === 'в Obsidian');
+
+  await p.locator('#sendAll').click();
+  spy = await p.evaluate(() => window.__obsidianSpy);
+  const cont2 = decodeURIComponent(spy[1].match(/content=([^&]+)/)[1]);
+  check('«все новые» дописываются во «Входящие»', spy[1].includes('file=' + encodeURIComponent('Входящие')) && spy[1].includes('append=true'), spy[1].slice(0, 80));
+  check('во «Входящие» ушла только новая идея', cont2.includes('Купить стеллаж') && !cont2.includes('Акция'), cont2);
+
+  await p.locator('#ideaList .idea').nth(0).locator('.ia.plan').click();
+  await p.waitForTimeout(300);
+  check('идея → задача в плане', (await p.locator('#list .task h3').allTextContents()).includes('Купить стеллаж для склада'));
+  check('тема сбрасывается после сохранения', (await p.locator('#ideaList .idea').nth(0).locator('.itag').innerText()) === 'Без темы');
+  await p.locator('#ideaFilter .pill', { hasText: 'В плане' }).click();
+  check('фильтр «В плане»', await p.locator('#ideaList .idea').count() === 1);
+
+  await p.locator('.tab[data-go="prof"]').click();
+  await p.waitForTimeout(400);
+  await p.locator('#rExportDay').click();
+  spy = await p.evaluate(() => window.__obsidianSpy);
+  const day = decodeURIComponent(spy[2].match(/content=([^&]+)/)[1]);
+  check('день → «Дни/ГГГГ-ММ-ДД» с перезаписью', /file=%D0%94%D0%BD%D0%B8%2F\d{4}-\d\d-\d\d/.test(spy[2]) && spy[2].includes('overwrite=true'));
+  check('в экспорте дня отмечены выполненные', day.includes('- [x] 13:15–14:00 Дизайн для соцсетей') && day.includes('\t- [x] Контент-план'), day.split('\n').slice(0, 14).join(' | '));
+  check('в экспорте дня есть идеи дня', day.includes('## Идеи дня') && day.includes('#идея/маркетинг Акция'));
+  const dl = p.waitForEvent('download');
+  await p.locator('#rDownload').click();
+  check('скачивание .md', /\d{4}-\d\d-\d\d\.md$/.test((await dl).suggestedFilename()));
+  await p.reload();
+  await p.waitForTimeout(500);
+  await p.locator('.tab[data-go="ideas"]').click();
+  await p.waitForTimeout(400);
+  check('после перезагрузки идеи на месте', await p.locator('#ideaList .idea').count() === 2);
+  await p.locator('.tab[data-go="home"]').click();
+
+  // 13. Мобильный размер
   const mp = await ctx.newPage();
   await mp.setViewportSize({ width: 390, height: 844 });
   await mp.goto('file://' + require('path').resolve(__dirname, '../index.html') + '');

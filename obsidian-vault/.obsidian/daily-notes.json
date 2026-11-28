@@ -1,0 +1,6 @@
+{
+  "folder": "Дни",
+  "format": "YYYY-MM-DD",
+  "template": "Шаблоны/День",
+  "autorun": false
+}

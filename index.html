@@ -309,6 +309,41 @@ h1,h2,h3,p{margin:0}
   font-size:16px;font-weight:650;margin-top:6px;transition:transform .18s}
 .save:active{transform:scale(.97)}
 
+/* ---------- идеи ---------- */
+.head .cnt{min-width:30px;height:30px;padding:0 10px;border-radius:99px;display:grid;place-items:center;
+  background:rgba(244,97,61,.12);color:var(--coral);font-size:13.5px;font-weight:700}
+.capture{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;
+  box-shadow:var(--shadow);margin-bottom:24px}
+.capture textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:inherit;
+  font-size:16px;line-height:1.45;color:var(--ink);min-height:52px;padding:2px 2px 8px}
+.capture textarea::placeholder{color:var(--muted)}
+.caprow{display:flex;align-items:flex-end;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.tagb{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 11px;
+  font-size:12.5px;font-weight:600;color:var(--muted);transition:all .2s}
+.tagb.on{background:var(--c);border-color:var(--c);color:#fff}
+.filt{margin-bottom:14px}
+.filt .pill{padding:7px 13px;font-size:12.5px}
+.ideas{display:flex;flex-direction:column;gap:12px}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,.9,.3,1) both;border-left:4px solid var(--c,var(--track))}
+.itop{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:7px}
+.itop .itag{font-weight:700;color:var(--c)}
+.itop .ist{margin-left:auto;font-weight:600}
+.itop .ist.obs{color:#8b6cf6}
+.itop .ist.plan{color:#2fae74}
+.idea p{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.iact{display:flex;gap:8px;margin-top:12px}
+.ia{display:flex;align-items:center;gap:6px;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;
+  background:var(--track);transition:transform .18s}
+.ia:active{transform:scale(.93)}
+.ia.obs{background:rgba(139,108,246,.14);color:#8b6cf6}
+.ia.del{margin-left:auto;color:var(--muted);background:transparent;padding:7px 8px}
+.ia svg{width:14px;height:14px}
+.sech{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:24px 0 12px}
+.row .ri.obs{background:rgba(139,108,246,.14);color:#8b6cf6}
+.row .rv{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 .toast{position:absolute;left:50%;top:52px;z-index:40;transform:translate(-50%,-14px) scale(.96);opacity:0;
   background:rgba(23,24,28,.92);color:#fff;padding:10px 18px;border-radius:99px;backdrop-filter:blur(8px);
   font-size:13.5px;font-weight:600;pointer-events:none;box-shadow:0 8px 24px rgba(20,21,24,.25);
@@ -427,6 +462,29 @@ h1,h2,h3,p{margin:0}
       <div class="tasks" id="calList"></div>
     </section>
 
+    <!-- ================= ИДЕИ ================= -->
+    <section class="screen" id="s-ideas">
+      <div class="head">
+        <h1>Идеи</h1>
+        <span class="cnt" id="ideaCnt">0</span>
+      </div>
+      <div class="capture">
+        <textarea id="ideaText" rows="2" placeholder="Пришла идея? Запиши за 10 секунд…"></textarea>
+        <div class="caprow">
+          <div class="tags" id="ideaTags"></div>
+          <button class="go" id="ideaSave">Сохранить</button>
+        </div>
+      </div>
+      <div class="sec">
+        <span>Мои идеи</span>
+        <button id="sendAll" title="Все новые идеи → «Входящие» в Obsidian">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>
+        </button>
+      </div>
+      <div class="pills filt" id="ideaFilter"></div>
+      <div class="ideas" id="ideaList"></div>
+    </section>
+
     <!-- ================= ПРОФИЛЬ ================= -->
     <section class="screen" id="s-prof">
       <div class="prof">
@@ -456,6 +514,24 @@ h1,h2,h3,p{margin:0}
           <span class="rv" id="rClearVal"></span>
         </button>
       </div>
+
+      <div class="sech">Obsidian</div>
+      <div class="rows">
+        <button class="row" id="rVault">
+          <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5 19.5 8 17 19.5 12 21.5 7 19.5 4.5 8Z"/><path d="M12 2.5v19M4.5 8 12 12l7.5-4"/></svg></span>
+          Хранилище
+          <span class="rv" id="rVaultVal">открытое сейчас</span>
+        </button>
+        <button class="row" id="rExportDay">
+          <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></span>
+          День → Obsidian
+          <span class="rv" id="rExportVal"></span>
+        </button>
+        <button class="row" id="rDownload">
+          <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></span>
+          Скачать день и идеи (.md)
+        </button>
+      </div>
     </section>
 
   </div>
@@ -467,6 +543,9 @@ h1,h2,h3,p{margin:0}
     </button>
     <button class="tab" data-go="cal" title="Календарь">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+    </button>
+    <button class="tab" data-go="ideas" title="Идеи">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>
     </button>
     <button class="tab plus" id="openSheet" title="Новая задача">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -530,9 +609,14 @@ const timer = { on:false, left:0, total:0, last:0, raf:null };
 function loadState(){
   try{
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && raw.days) return raw;
+    if (raw && raw.days) return withDefaults(raw);
   }catch(e){}
-  return { days:{}, name:'Мой день', theme:null, focus:{} };
+  return withDefaults({ days:{}, name:'Мой день', theme:null, focus:{} });
+}
+function withDefaults(s){
+  s.ideas = s.ideas || [];
+  s.obs = Object.assign({ vault:'', ideasDir:'Идеи', daysDir:'Дни', inbox:'Входящие' }, s.obs || {});
+  return s;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
 
@@ -607,6 +691,7 @@ function go(screen){
   if (screen === 'focus') paintFocus();
   if (screen === 'cal') paintCal();
   if (screen === 'prof') paintProf();
+  if (screen === 'ideas') paintIdeas();
 }
 document.querySelectorAll('.tab[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
@@ -900,6 +985,8 @@ function paintProf(){
   $('rNameVal').textContent = st.name;
   $('ava').textContent = (st.name.trim()[0] || 'Я').toUpperCase();
   $('rClearVal').textContent = dateLabel(view.date);
+  $('rVaultVal').textContent = st.obs.vault || 'открытое сейчас';
+  $('rExportVal').textContent = dateLabel(view.date);
   applyTheme();
 }
 $('rName').onclick = () => {
@@ -919,6 +1006,204 @@ $('rClear').onclick = () => {
   st.focus[view.date] = 0;
   save(); paintHome(); paintProf();
   toast('День очищен');
+};
+
+/* ============ идеи ============ */
+const TAGS = [
+  { n:'Бизнес',    c:'#5b9dff' },
+  { n:'Маркетинг', c:'#ff5f87' },
+  { n:'Проекты',   c:'#a78bfa' },
+  { n:'Личное',    c:'#3ecf8e' },
+  { n:'Покупки',   c:'#f4613d' }
+];
+const FILTERS = [['all','Все'],['new','Новые'],['obs','В Obsidian'],['plan','В плане']];
+let ideaTag = '', ideaFilter = 'all';
+const tagColor = n => (TAGS.find(t => t.n === n) || {}).c || '';
+
+TAGS.forEach(t => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tagb'; b.textContent = t.n;
+  b.style.setProperty('--c', t.c);
+  b.onclick = () => {
+    ideaTag = ideaTag === t.n ? '' : t.n;
+    $('ideaTags').querySelectorAll('.tagb').forEach(x => x.classList.toggle('on', x.textContent === ideaTag));
+  };
+  $('ideaTags').appendChild(b);
+});
+FILTERS.forEach(([id, label]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'pill' + (id === ideaFilter ? ' on' : '');
+  b.textContent = label; b.dataset.f = id;
+  b.onclick = () => { ideaFilter = id; paintIdeas(); };
+  $('ideaFilter').appendChild(b);
+});
+
+function addIdea(){
+  const text = $('ideaText').value.trim();
+  if (!text){ $('ideaText').focus(); return; }
+  st.ideas.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    text, tag: ideaTag, date: key(new Date()), status:'new'
+  });
+  save();
+  $('ideaText').value = '';
+  ideaTag = '';
+  $('ideaTags').querySelectorAll('.tagb').forEach(x => x.classList.remove('on'));
+  paintIdeas();
+  toast('Идея сохранена');
+}
+$('ideaSave').onclick = addIdea;
+$('ideaText').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); addIdea(); }
+});
+
+const ST_LABEL = { new:'новая', obs:'в Obsidian', plan:'в плане' };
+function paintIdeas(){
+  $('ideaCnt').textContent = st.ideas.length;
+  $('ideaFilter').querySelectorAll('.pill').forEach(b => b.classList.toggle('on', b.dataset.f === ideaFilter));
+  const box = $('ideaList');
+  box.innerHTML = '';
+  const arr = st.ideas.filter(i => ideaFilter === 'all' || i.status === ideaFilter);
+  if (!arr.length){
+    box.innerHTML = st.ideas.length
+      ? '<div class="empty"><b>🔍</b>В этом списке пусто</div>'
+      : '<div class="empty"><b>💡</b>Здесь будут твои идеи.<br>Запиши первую — даже два слова.</div>';
+    return;
+  }
+  arr.forEach(i => {
+    const el = document.createElement('div');
+    el.className = 'idea';
+    if (i.tag) el.style.setProperty('--c', tagColor(i.tag));
+    el.innerHTML =
+      '<div class="itop"><span class="itag"></span><span class="idate"></span>' +
+      '<span class="ist ' + i.status + '"></span></div><p></p>' +
+      '<div class="iact">' +
+        '<button class="ia obs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>Obsidian</button>' +
+        '<button class="ia plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>В план</button>' +
+        '<button class="ia del" title="Удалить">&times;</button>' +
+      '</div>';
+    el.querySelector('.itag').textContent = i.tag || 'Без темы';
+    el.querySelector('.idate').textContent = dateLabel(i.date);
+    el.querySelector('.ist').textContent = ST_LABEL[i.status];
+    el.querySelector('p').textContent = i.text;
+    el.querySelector('.obs').onclick = () => sendIdea(i);
+    el.querySelector('.plan').onclick = () => ideaToTask(i);
+    el.querySelector('.del').onclick = () => {
+      if (!confirm('Удалить идею?')) return;
+      st.ideas = st.ideas.filter(x => x.id !== i.id);
+      save(); paintIdeas();
+    };
+    box.appendChild(el);
+  });
+}
+
+function ideaToTask(i){
+  const k = view.date = key(new Date());
+  dayTasks(k).push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    title: firstLine(i.text), time: suggestTime(), dur:30,
+    color: tagColor(i.tag) || COLORS[1], done:false, spent:0, subs:[]
+  });
+  i.status = 'plan';
+  save(); paintIdeas(); paintHome();
+  toast('Добавлено в план на сегодня');
+}
+
+/* ============ Obsidian ============ */
+function firstLine(t){ return t.split('\n')[0].trim().slice(0, 80); }
+function safeName(t){
+  return t.replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Идея';
+}
+function tagSlug(n){ return n ? '#идея/' + n.toLowerCase() : '#идея'; }
+
+function obsUri(action, params){
+  if (st.obs.vault) params = Object.assign({ vault: st.obs.vault }, params);
+  return 'obsidian://' + action + '?' + Object.keys(params)
+    .map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+}
+function openUri(u){
+  if (Array.isArray(window.__obsidianSpy)){ window.__obsidianSpy.push(u); return; }
+  const a = document.createElement('a');
+  a.href = u; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function ideaMd(i){
+  return '---\n' +
+    'тип: идея\n' +
+    'дата: ' + i.date + '\n' +
+    'тема: ' + (i.tag || 'без темы') + '\n' +
+    'статус: новая\n' +
+    'источник: Planer\n' +
+    'tags: [идея' + (i.tag ? ', идея/' + i.tag.toLowerCase() : '') + ']\n' +
+    '---\n\n' +
+    '# ' + firstLine(i.text) + '\n\n' +
+    i.text + '\n\n' +
+    '## Зачем это нужно\n\n- \n\n' +
+    '## Следующий шаг\n\n- [ ] \n';
+}
+function sendIdea(i){
+  openUri(obsUri('new', {
+    file: st.obs.ideasDir + '/' + i.date + ' ' + safeName(firstLine(i.text)),
+    content: ideaMd(i)
+  }));
+  i.status = 'obs';
+  save(); paintIdeas();
+  toast('Открываю Obsidian…');
+}
+$('sendAll').onclick = () => {
+  const fresh = st.ideas.filter(i => i.status === 'new');
+  if (!fresh.length){ toast('Новых идей нет'); return; }
+  const lines = fresh.slice().reverse().map(i =>
+    '- [ ] ' + i.date + ' ' + tagSlug(i.tag) + ' ' + i.text.replace(/\n+/g, ' — ')).join('\n');
+  openUri(obsUri('new', { file: st.obs.inbox, content: '\n' + lines, append: 'true' }));
+  fresh.forEach(i => i.status = 'obs');
+  save(); paintIdeas();
+  toast(fresh.length + ' ' + plural(fresh.length,'идея','идеи','идей') + ' → «' + st.obs.inbox + '»');
+};
+
+function dayMd(k){
+  const list = tasksOf(k).slice().sort(byTime);
+  const done = list.filter(t => t.done).length;
+  const min = Math.round((st.focus[k] || 0) / 60);
+  const d = new Date(k + 'T12:00');
+  const plan = list.length ? list.map(t => {
+    const when = t.time ? t.time + '–' + addMin(t.time, t.dur) + ' ' : '';
+    return '- [' + (t.done ? 'x' : ' ') + '] ' + when + t.title + ' (' + hhmm(t.dur) + ')' +
+      (t.subs || []).map(s => '\n\t- [' + (s.done ? 'x' : ' ') + '] ' + s.t).join('');
+  }).join('\n') : '- [ ] ';
+  const ideas = st.ideas.filter(i => i.date === k);
+  return '---\n' +
+    'тип: день\n' +
+    'дата: ' + k + '\n' +
+    'выполнено: ' + done + '/' + list.length + '\n' +
+    'фокус_минут: ' + min + '\n' +
+    'источник: Planer\n' +
+    '---\n\n' +
+    '# ' + d.toLocaleDateString('ru-RU', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + '\n\n' +
+    '## План\n\n' + plan + '\n\n' +
+    '## Идеи дня\n\n' + (ideas.length ? ideas.map(i => '- ' + tagSlug(i.tag) + ' ' + i.text.replace(/\n+/g, ' — ')).join('\n') : '- ') + '\n\n' +
+    '## Итоги\n\n- Что получилось: \n- Что перенести на завтра: \n';
+}
+$('rExportDay').onclick = () => {
+  openUri(obsUri('new', { file: st.obs.daysDir + '/' + view.date, content: dayMd(view.date), overwrite: 'true' }));
+  toast('День ' + dateLabel(view.date) + ' → Obsidian');
+};
+$('rVault').onclick = () => {
+  const v = prompt('Название хранилища Obsidian (как в списке хранилищ).\nПусто — использовать открытое сейчас.', st.obs.vault);
+  if (v === null) return;
+  st.obs.vault = v.trim();
+  save(); paintProf();
+};
+$('rDownload').onclick = () => {
+  let md = dayMd(view.date);
+  if (st.ideas.length) md += '\n## Все идеи\n\n' + st.ideas.map(i =>
+    '- [' + (i.status === 'new' ? ' ' : 'x') + '] ' + i.date + ' ' + tagSlug(i.tag) + ' ' + i.text.replace(/\n+/g, ' — ')).join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type:'text/markdown' }));
+  a.download = view.date + '.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Файл ' + view.date + '.md скачан');
 };
 
 /* ============ шторка «новая задача» ============ */
@@ -1001,6 +1286,8 @@ if (!Object.keys(st.days).length){
 
 applyTheme();
 paintHome();
+// ярлык «index.html#idea» сразу открывает запись идеи
+if (location.hash === '#idea'){ go('ideas'); setTimeout(() => $('ideaText').focus(), 300); }
 })();
 </script>
 </body>
