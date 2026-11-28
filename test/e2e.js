@@ -196,6 +196,13 @@ const check = (name, cond, extra='') => (cond ? ok : bad).push(name + (extra ? '
   await p.locator('#rTest').click();
   spy = await p.evaluate(() => window.__obsidianSpy);
   check('«Проверить связь» создаёт заметку в корне', spy[3].includes('file=' + encodeURIComponent('Проверка Planer') + '&'), spy[3].slice(0, 90));
+  p.once('dialog', d => d.accept('/obsidian-vault/'));
+  await p.locator('#rRoot').click();
+  await p.waitForTimeout(200);
+  check('папка в хранилище сохраняется без слэшей', (await p.locator('#rRootVal').innerText()) === 'obsidian-vault');
+  await p.locator('#rTest').click();
+  spy = await p.evaluate(() => window.__obsidianSpy);
+  check('заметки уходят в папку внутри хранилища', spy[4].includes('file=' + encodeURIComponent('obsidian-vault/Проверка Planer') + '&'), decodeURIComponent(spy[4]).slice(0, 80));
   const dl = p.waitForEvent('download');
   await p.locator('#rDownload').click();
   check('скачивание .md', /\d{4}-\d\d-\d\d\.md$/.test((await dl).suggestedFilename()));

@@ -522,6 +522,11 @@ h1,h2,h3,p{margin:0}
           Хранилище
           <span class="rv" id="rVaultVal">не указано</span>
         </button>
+        <button class="row" id="rRoot">
+          <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span>
+          Папка в хранилище
+          <span class="rv" id="rRootVal">корень</span>
+        </button>
         <button class="row" id="rTest">
           <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span>
           Проверить связь
@@ -619,7 +624,7 @@ function loadState(){
 }
 function withDefaults(s){
   s.ideas = s.ideas || [];
-  s.obs = Object.assign({ vault:'', ideasDir:'Идеи', daysDir:'Дни', inbox:'Входящие' }, s.obs || {});
+  s.obs = Object.assign({ vault:'', root:'', ideasDir:'Идеи', daysDir:'Дни', inbox:'Входящие' }, s.obs || {});
   return s;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
@@ -990,6 +995,7 @@ function paintProf(){
   $('ava').textContent = (st.name.trim()[0] || 'Я').toUpperCase();
   $('rClearVal').textContent = dateLabel(view.date);
   $('rVaultVal').textContent = st.obs.vault || 'не указано';
+  $('rRootVal').textContent = st.obs.root || 'корень';
   $('rExportVal').textContent = dateLabel(view.date);
   applyTheme();
 }
@@ -1139,8 +1145,18 @@ function copyText(t){
 }
 // создаёт/дополняет заметку в Obsidian; текст дублируется в буфер обмена,
 // чтобы его можно было вставить вручную, если Obsidian не создал заметку
+function askRoot(){
+  const v = prompt('В какой папке хранилища лежат «Идеи», «Дни» и «Входящие»?\n' +
+                   'Если они в корне хранилища — оставьте пустым.\nНапример: obsidian-vault', st.obs.root);
+  if (v === null) return false;
+  st.obs.root = v.trim().replace(/^\/+|\/+$/g, '');
+  save(); paintProf();
+  return true;
+}
+const inRoot = p => st.obs.root ? st.obs.root + '/' + p : p;
 function toObsidian(params, msg){
   if (!st.obs.vault && !askVault()) return false;
+  params = Object.assign({}, params, { file: inRoot(params.file) });
   copyText(params.content);
   openUri(obsUri('new', params));
   toast(msg + ' · текст в буфере');
@@ -1213,11 +1229,13 @@ $('rExportDay').onclick = () => {
              'День → Obsidian');
 };
 $('rVault').onclick = () => { askVault(); paintProf(); };
+$('rRoot').onclick = askRoot;
 $('rTest').onclick = () => {
   const now = new Date();
   toObsidian({
     file: 'Проверка Planer',
     content: '# Связь с Planer работает ✅\n\nПроверено: ' + now.toLocaleString('ru-RU') +
+             '\nХранилище: ' + st.obs.vault + ' · папка: ' + (st.obs.root || 'корень') +
              '\n\nЭту заметку можно удалить.\n',
     overwrite: 'true'
   }, 'Проверка → «Проверка Planer»');
