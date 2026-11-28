@@ -520,7 +520,11 @@ h1,h2,h3,p{margin:0}
         <button class="row" id="rVault">
           <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.5 19.5 8 17 19.5 12 21.5 7 19.5 4.5 8Z"/><path d="M12 2.5v19M4.5 8 12 12l7.5-4"/></svg></span>
           Хранилище
-          <span class="rv" id="rVaultVal">открытое сейчас</span>
+          <span class="rv" id="rVaultVal">не указано</span>
+        </button>
+        <button class="row" id="rTest">
+          <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span>
+          Проверить связь
         </button>
         <button class="row" id="rExportDay">
           <span class="ri obs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></span>
@@ -985,7 +989,7 @@ function paintProf(){
   $('rNameVal').textContent = st.name;
   $('ava').textContent = (st.name.trim()[0] || 'Я').toUpperCase();
   $('rClearVal').textContent = dateLabel(view.date);
-  $('rVaultVal').textContent = st.obs.vault || 'открытое сейчас';
+  $('rVaultVal').textContent = st.obs.vault || 'не указано';
   $('rExportVal').textContent = dateLabel(view.date);
   applyTheme();
 }
@@ -1116,10 +1120,31 @@ function safeName(t){
 }
 function tagSlug(n){ return n ? '#идея/' + n.toLowerCase() : '#идея'; }
 
+function askVault(){
+  const v = prompt('Как называется хранилище в Obsidian?\nТочно как в списке хранилищ (например: obsidian-vault).',
+                   st.obs.vault || 'obsidian-vault');
+  if (v === null || !v.trim()) return false;
+  st.obs.vault = v.trim();
+  save();
+  if (view.screen === 'prof') paintProf();
+  return true;
+}
 function obsUri(action, params){
-  if (st.obs.vault) params = Object.assign({ vault: st.obs.vault }, params);
+  params = Object.assign({ vault: st.obs.vault }, params);
   return 'obsidian://' + action + '?' + Object.keys(params)
     .map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+}
+function copyText(t){
+  try{ if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); }catch(e){}
+}
+// создаёт/дополняет заметку в Obsidian; текст дублируется в буфер обмена,
+// чтобы его можно было вставить вручную, если Obsidian не создал заметку
+function toObsidian(params, msg){
+  if (!st.obs.vault && !askVault()) return false;
+  copyText(params.content);
+  openUri(obsUri('new', params));
+  toast(msg + ' · текст в буфере');
+  return true;
 }
 function openUri(u){
   if (Array.isArray(window.__obsidianSpy)){ window.__obsidianSpy.push(u); return; }
@@ -1142,23 +1167,22 @@ function ideaMd(i){
     '## Следующий шаг\n\n- [ ] \n';
 }
 function sendIdea(i){
-  openUri(obsUri('new', {
+  if (!toObsidian({
     file: st.obs.ideasDir + '/' + i.date + ' ' + safeName(firstLine(i.text)),
     content: ideaMd(i)
-  }));
+  }, 'Открываю Obsidian')) return;
   i.status = 'obs';
   save(); paintIdeas();
-  toast('Открываю Obsidian…');
 }
 $('sendAll').onclick = () => {
   const fresh = st.ideas.filter(i => i.status === 'new');
   if (!fresh.length){ toast('Новых идей нет'); return; }
   const lines = fresh.slice().reverse().map(i =>
     '- [ ] ' + i.date + ' ' + tagSlug(i.tag) + ' ' + i.text.replace(/\n+/g, ' — ')).join('\n');
-  openUri(obsUri('new', { file: st.obs.inbox, content: '\n' + lines, append: 'true' }));
+  if (!toObsidian({ file: st.obs.inbox, content: '\n' + lines, append: 'true' },
+      fresh.length + ' ' + plural(fresh.length,'идея','идеи','идей') + ' → «' + st.obs.inbox + '»')) return;
   fresh.forEach(i => i.status = 'obs');
   save(); paintIdeas();
-  toast(fresh.length + ' ' + plural(fresh.length,'идея','идеи','идей') + ' → «' + st.obs.inbox + '»');
 };
 
 function dayMd(k){
@@ -1185,14 +1209,18 @@ function dayMd(k){
     '## Итоги\n\n- Что получилось: \n- Что перенести на завтра: \n';
 }
 $('rExportDay').onclick = () => {
-  openUri(obsUri('new', { file: st.obs.daysDir + '/' + view.date, content: dayMd(view.date), overwrite: 'true' }));
-  toast('День ' + dateLabel(view.date) + ' → Obsidian');
+  toObsidian({ file: st.obs.daysDir + '/' + view.date, content: dayMd(view.date), overwrite: 'true' },
+             'День → Obsidian');
 };
-$('rVault').onclick = () => {
-  const v = prompt('Название хранилища Obsidian (как в списке хранилищ).\nПусто — использовать открытое сейчас.', st.obs.vault);
-  if (v === null) return;
-  st.obs.vault = v.trim();
-  save(); paintProf();
+$('rVault').onclick = () => { askVault(); paintProf(); };
+$('rTest').onclick = () => {
+  const now = new Date();
+  toObsidian({
+    file: 'Проверка Planer',
+    content: '# Связь с Planer работает ✅\n\nПроверено: ' + now.toLocaleString('ru-RU') +
+             '\n\nЭту заметку можно удалить.\n',
+    overwrite: 'true'
+  }, 'Проверка → «Проверка Planer»');
 };
 $('rDownload').onclick = () => {
   let md = dayMd(view.date);

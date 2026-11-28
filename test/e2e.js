@@ -6,6 +6,7 @@ const check = (name, cond, extra='') => (cond ? ok : bad).push(name + (extra ? '
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: { width: 760, height: 1000 }, deviceScaleFactor: 2, locale: 'ru-RU' });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
@@ -151,8 +152,17 @@ const check = (name, cond, extra='') => (cond ? ok : bad).push(name + (extra ? '
   check('тема у идеи подписана', (await p.locator('#ideaList .idea').nth(1).locator('.itag').innerText()) === 'Маркетинг');
   await p.screenshot({ path: SP + '/10-ideas.png' });
 
+  // отмена вопроса о хранилище — ничего не отправляется
+  p.once('dialog', d => d.dismiss());
+  await p.locator('#ideaList .idea').nth(1).locator('.ia.obs').click();
+  check('без хранилища и при отмене ничего не уходит', (await p.evaluate(() => window.__obsidianSpy.length)) === 0);
+  let asked = '';
+  p.once('dialog', d => { asked = d.message(); d.accept('Мой Vault'); });
   await p.locator('#ideaList .idea').nth(1).locator('.ia.obs').click();
   let spy = await p.evaluate(() => window.__obsidianSpy);
+  check('спрашивает имя хранилища', asked.includes('хранилище'), asked);
+  check('в ссылке есть vault', spy[0] && spy[0].startsWith('obsidian://new?vault=' + encodeURIComponent('Мой Vault') + '&'), spy[0]);
+  check('текст заметки скопирован в буфер', (await p.evaluate(() => navigator.clipboard.readText())).startsWith('---\nтип: идея'));
   const u1 = new URL(spy[0]);
   const file1 = decodeURIComponent(spy[0].match(/file=([^&]+)/)[1]);
   const cont1 = decodeURIComponent(spy[0].match(/content=([^&]+)/)[1]);
@@ -182,6 +192,10 @@ const check = (name, cond, extra='') => (cond ? ok : bad).push(name + (extra ? '
   check('день → «Дни/ГГГГ-ММ-ДД» с перезаписью', /file=%D0%94%D0%BD%D0%B8%2F\d{4}-\d\d-\d\d/.test(spy[2]) && spy[2].includes('overwrite=true'));
   check('в экспорте дня отмечены выполненные', day.includes('- [x] 13:15–14:00 Дизайн для соцсетей') && day.includes('\t- [x] Контент-план'), day.split('\n').slice(0, 14).join(' | '));
   check('в экспорте дня есть идеи дня', day.includes('## Идеи дня') && day.includes('#идея/маркетинг Акция'));
+  check('профиль показывает хранилище', (await p.locator('#rVaultVal').innerText()) === 'Мой Vault');
+  await p.locator('#rTest').click();
+  spy = await p.evaluate(() => window.__obsidianSpy);
+  check('«Проверить связь» создаёт заметку в корне', spy[3].includes('file=' + encodeURIComponent('Проверка Planer') + '&'), spy[3].slice(0, 90));
   const dl = p.waitForEvent('download');
   await p.locator('#rDownload').click();
   check('скачивание .md', /\d{4}-\d\d-\d\d\.md$/.test((await dl).suggestedFilename()));
