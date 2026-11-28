@@ -1,2 +1,5 @@
 node_modules/
 out/
+obsidian-vault/.obsidian/workspace*.json
+obsidian-vault/.obsidian/cache
+obsidian-vault/.trash/
